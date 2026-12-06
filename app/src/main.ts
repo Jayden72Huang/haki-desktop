@@ -10,6 +10,7 @@ import {
 import QRCode from "qrcode";
 import { initHaki, setHakiInputs } from "./haki";
 import { initGigFeed } from "./gigs";
+import { resolveWorkSyncUrl } from "./work-sync";
 
 /* ---------- 类型 ---------- */
 interface ProjectToday {
@@ -1626,10 +1627,10 @@ async function submitWork() {
   }
   workDraft = w;
   const code = ($("w-paircode") as HTMLInputElement).value.trim();
-  const syncUrl = store.get<string>("syncUrl", "");
+  const syncUrl = resolveWorkSyncUrl(store.get<string>("syncUrl", ""));
   const syncToken = store.get<string>("syncToken", "");
-  if (!syncUrl || !syncToken) {
-    status.textContent = "先去设置里填 pairSync 触发器地址和同步密钥";
+  if (!syncToken) {
+    status.textContent = "先去设置里填写作品同步密钥";
     return;
   }
   status.textContent = "上传中…";
@@ -2109,7 +2110,7 @@ window.addEventListener("DOMContentLoaded", () => {
       updateLoginStatus();updateSyncStatus();
     } catch { $("s-login-status").textContent = "凭据保存失败，请检查格式或钥匙串授权"; }
   });
-  ($("s-syncurl") as HTMLInputElement).value = store.get<string>("syncUrl", "");
+  ($("s-syncurl") as HTMLInputElement).value = resolveWorkSyncUrl(store.get<string>("syncUrl", ""));
   ($("s-synctoken") as HTMLInputElement).value = store.get<string>("syncToken", "");
   $("s-savesync").addEventListener("click", () => {
     store.set("syncUrl", ($("s-syncurl") as HTMLInputElement).value.trim());
